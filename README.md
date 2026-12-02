@@ -68,12 +68,15 @@ The API only accepts browser requests from `http://localhost:<port>` and `http:/
 
 ## Tests
 
-The server has unit tests for the three algorithms and HTTP tests for request validation. They use Node's built-in test runner and do **not** need MongoDB:
+Both apps use Node's built-in test runner, so no test framework needs installing and **no MongoDB** is required:
+
+- `server/test/` – unit tests for the three algorithms and validation helpers, plus HTTP tests for the API (needs `cd server && npm install` first).
+- `client/test/` – unit tests for the pure helpers in `client/src/utils/` (formatting, sequence cleaning, the API request helper). They import no React code, so they run even without `client/node_modules`.
 
 ```bash
-npm test             # from the repo root
-# or
-cd server && npm test
+npm test               # from the repo root: server, then client
+npm run test:server    # or cd server && npm test
+npm run test:client    # or cd client && npm test
 ```
 
 ## Project Structure
@@ -85,7 +88,9 @@ cd server && npm test
 │       ├── pages/              One component per tab (Input, Result, DP Matrix, ...)
 │       ├── components/         DP cell, navbar/tab bar, spinner, error banner
 │       ├── context/            AlignmentContext: shared state and API calls
-│       └── utils/              Formatting helpers (match line, heatmap colours, ...)
+│       ├── config.js           API_BASE (from VITE_API_URL)
+│       └── utils/              Formatting, sequence cleaning and the fetch helper
+│   └── test/                   node:test suites for src/utils
 ├── server/                     Express + Mongoose API
 │   ├── algorithms/             needlemanWunsch.js, smithWaterman.js, bruteForce.js, shared.js
 │   ├── models/                 Alignment history schema
@@ -103,12 +108,12 @@ All endpoints are served under `http://localhost:5000/api` and exchange JSON. Er
 | Method | Path | Body | Returns |
 |---|---|---|---|
 | `GET` | `/` (no `/api` prefix) | — | `{ message }` health check |
-| `POST` | `/api/align` | `seqA`, `seqB`, `algorithm` (`"global"` or `"local"`), optional `match` (default `1`), `mismatch` (`-1`), `gap` (`-2`) | `score`, `alignmentA`, `alignmentB`, `similarity`, `identity`, `dpTable`, `traceTable`, `steps`, `saved` (whether the run made it into history; `false` when MongoDB is offline) |
+| `POST` | `/api/align` | `seqA`, `seqB`, `algorithm` (`"global"` or `"local"`, case-insensitive), optional `match` (default `1`), `mismatch` (`-1`), `gap` (`-2`) | `score`, `alignmentA`, `alignmentB`, `similarity`, `identity`, `dpTable`, `traceTable`, `steps`, `saved` (whether the run made it into history; `false` when MongoDB is offline) |
 | `POST` | `/api/bruteforce-demo` | `seqA`, `seqB` (each ≤ 6 chars), optional `match`, `mismatch`, `gap` | `score`, `callCount`, `recomputations`, `recursionTree` |
 | `GET` | `/api/history` | optional `?limit=` (1–100, default 20) | The most recent saved alignments, newest first; `503` if MongoDB is not connected |
 | `DELETE` | `/api/history/:id` | — | `{ message }`; `400` for a malformed id, `404` if not found, `503` if MongoDB is not connected |
 
-The API accepts sequences of up to 100 characters (`A`, `C`, `G`, `T`, `U`, case-insensitive).
+The API accepts sequences of up to 100 characters (`A`, `C`, `G`, `T`, `U`, case-insensitive). Whitespace anywhere in a sequence (spaces, tabs, line breaks, e.g. from a FASTA file) is removed before validation.
 
 Example:
 
@@ -127,7 +132,7 @@ curl -s http://localhost:5000/api/align \
 - **Traceback**: Follow reverse path through `traceTable` to build final alignment.
 - **History**: Review, re-run, and delete recent persisted alignments.
 
-Input rules: sequences may only contain `A`, `C`, `G`, `T` and `U`. The UI limits them to 20 characters (6 for the brute-force demo); the API accepts up to 100. Scores must be between -100 and 100, and `gap` must be zero or negative because it is a penalty. Request bodies are capped at 10 kB.
+Input rules: sequences may only contain `A`, `C`, `G`, `T` and `U`; pasted whitespace and line breaks are stripped automatically. The UI limits them to 20 characters (6 for the brute-force demo); the API accepts up to 100. Scores must be between -100 and 100, and `gap` must be zero or negative because it is a penalty. Request bodies are capped at 10 kB.
 
 Alignment still works when MongoDB is down: results are returned with `saved: false`, and only the History tab is unavailable.
 
@@ -151,8 +156,8 @@ Run from the repository root:
 | `npm run dev:node` | `scripts/dev.js` | Starts both apps with plain Node (no `concurrently` needed) |
 | `npm run stop` | `scripts/stop-dev-ports.js` | Stops whatever is listening on those ports (uses `lsof` on macOS/Linux, `netstat`/`taskkill` on Windows) |
 | `npm run install:all` | — | `npm install` in root, client and server |
-| `npm test` | — | Runs the server test suite |
-| `npm run push -- "message"` | `scripts/autopush.js` | `git add .`, commits with the message (or a timestamp) and pushes to `origin main` |
-| — | `node scripts/setup-git.js` | Interactive one-time setup: `git init`, set `origin`, user name/email, first commit and push to `main` |
+| `npm test` | — | Runs the server and client test suites (`test:server` / `test:client` run one) |
+| `npm run push -- "message"` | `scripts/autopush.js` | `git add .`, commits with the message (or a timestamp) and pushes the **current branch** to `origin` |
+| — | `node scripts/setup-git.js` | Interactive one-time setup: `git init`, set `origin`, user name/email, first commit and push to `main`. Safe to re-run |
 
-> **Note:** `npm run stop` / `npm run dev` kill *any* process on those ports, not only this project. `npm run push` stages every change in the working tree and pushes straight to `main`; review `git status` first.
+> **Note:** `npm run stop` / `npm run dev` kill *any* process on those ports, not only this project. `npm run push` stages every change in the working tree (including untracked files) and pushes it; review `git status` first. Messages are passed to git verbatim, so quotes and `$` are fine.
