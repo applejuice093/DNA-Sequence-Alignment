@@ -1,17 +1,7 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useAlignment } from "../context/AlignmentContext";
-
-const MAX_LEN = 20;
-const VALID_PATTERN = /^[ATGCU]*$/;
-
-function cleanSequence(value) {
-  return String(value || "").toUpperCase().slice(0, MAX_LEN);
-}
-
-function isValidSequence(value) {
-  return VALID_PATTERN.test(value);
-}
+import { MAX_LEN, cleanSequence, isValidSequence } from "../utils/sequence";
 
 function Slider({ label, min, max, value, onChange }) {
   return (
