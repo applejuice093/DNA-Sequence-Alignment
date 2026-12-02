@@ -41,6 +41,15 @@ function runGit(args, stepLabel) {
   }
 }
 
+function currentBranch() {
+  try {
+    const name = execFileSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], { encoding: "utf8" }).trim();
+    return name === "HEAD" ? null : name;
+  } catch {
+    return null;
+  }
+}
+
 function main() {
   const cliMessage = process.argv.slice(2).join(" ").trim();
   const message = cliMessage || timestampMessage();
@@ -65,7 +74,14 @@ function main() {
     process.exit(1);
   }
 
-  const pushResult = runGit(["push", "origin", "main"], "Pushed to origin/main");
+  // Push the branch that was just committed to. Hard-coding `main` meant a
+  // commit made on a feature branch was never pushed (and a stale local main was).
+  const branch = currentBranch();
+  if (!branch) {
+    fail("Not on a branch (detached HEAD); commit created but not pushed.");
+    process.exit(1);
+  }
+  const pushResult = runGit(["push", "origin", branch], `Pushed to origin/${branch}`);
   if (!pushResult.ok) {
     fail("Failed to push changes.");
     if (pushResult.output) console.error(pushResult.output.trim());
