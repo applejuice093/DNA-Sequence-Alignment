@@ -1,9 +1,14 @@
+/**
+ * Middle row of the alignment display: "|" for a match, "X" for a mismatch and
+ * a space for a gap column. If the strings differ in length (they should not),
+ * the overhang is treated as gaps rather than mismatches.
+ */
 export function buildMatchLine(alignmentA = "", alignmentB = "") {
   const len = Math.max(alignmentA.length, alignmentB.length);
   let line = "";
   for (let i = 0; i < len; i += 1) {
-    const a = alignmentA[i] || " ";
-    const b = alignmentB[i] || " ";
+    const a = alignmentA[i] || "-";
+    const b = alignmentB[i] || "-";
     if (a === "-" || b === "-") line += " ";
     else if (a === b) line += "|";
     else line += "X";

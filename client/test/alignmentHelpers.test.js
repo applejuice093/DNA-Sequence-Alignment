@@ -17,6 +17,11 @@ test("buildMatchLine marks matches, mismatches and gaps", () => {
   assert.equal(buildMatchLine("A-C", "AGC"), "| |");
 });
 
+test("buildMatchLine treats an overhang as gaps, not mismatches", () => {
+  assert.equal(buildMatchLine("ACG", "A"), "|  ");
+  assert.equal(buildMatchLine("A", "ACG"), "|  ");
+});
+
 test("buildMatchLine tolerates missing input", () => {
   assert.equal(buildMatchLine(), "");
   assert.equal(buildMatchLine("", ""), "");
