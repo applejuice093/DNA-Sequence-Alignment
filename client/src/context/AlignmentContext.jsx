@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useState } from "react";
+import { postJson } from "../utils/api";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
@@ -36,13 +37,12 @@ export function AlignmentProvider({ children }) {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(`${API_BASE}/align`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ seqA, seqB, algorithm, ...params }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Alignment request failed.");
+      const data = await postJson(
+        API_BASE,
+        "/align",
+        { seqA, seqB, algorithm, ...params },
+        "Alignment request failed."
+      );
 
       setResult({
         score: data.score,
@@ -68,13 +68,12 @@ export function AlignmentProvider({ children }) {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(`${API_BASE}/bruteforce-demo`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ seqA, seqB, ...params }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Brute force request failed.");
+      const data = await postJson(
+        API_BASE,
+        "/bruteforce-demo",
+        { seqA, seqB, ...params },
+        "Brute force request failed."
+      );
 
       setBruteResult({
         callCount: data.callCount ?? 0,
