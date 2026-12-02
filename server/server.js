@@ -52,6 +52,19 @@ mongoose
     const server = app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });
+    // Ctrl+C or `npm run stop` (SIGTERM): stop accepting requests and
+    // close the MongoDB connection instead of dropping it mid-write.
+    const shutdown = (signal) => {
+      console.log(`${signal} received, shutting down.`);
+      server.close(async () => {
+        await mongoose.disconnect();
+        process.exit(0);
+      });
+      // Don't hang forever on keep-alive connections.
+      setTimeout(() => process.exit(0), 3000).unref();
+    };
+    process.once("SIGINT", () => shutdown("SIGINT"));
+    process.once("SIGTERM", () => shutdown("SIGTERM"));
     server.on("error", async (error) => {
       if (error.code === "EADDRINUSE") {
         const existingApiIsHealthy = await checkExistingApi(PORT);
