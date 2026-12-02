@@ -16,9 +16,11 @@ export function buildMatchLine(alignmentA = "", alignmentB = "") {
   return line;
 }
 
+/** Background colour for a DP cell, bucketed by where `value` sits in [min, max]. */
 export function getHeatmapColor(value, min, max) {
-  if (typeof value !== "number") return "#131827";
-  if (min === max) return "#00ff9d66";
+  // NaN / Infinity would fall through every bucket and render as the top colour.
+  if (!Number.isFinite(value)) return "#131827";
+  if (!Number.isFinite(min) || !Number.isFinite(max) || min === max) return "#00ff9d66";
   const ratio = (value - min) / (max - min);
   if (ratio < 0.2) return "#1e3a8a99";
   if (ratio < 0.4) return "#1d4ed899";
@@ -27,11 +29,13 @@ export function getHeatmapColor(value, min, max) {
   return "#10b98199";
 }
 
+/** Percentage with one decimal; anything non-numeric shows as 0.0% instead of "NaN%". */
 export function formatSimilarity(value) {
-  const n = Number(value || 0);
-  return `${n.toFixed(1)}%`;
+  const n = Number(value);
+  return `${(Number.isFinite(n) ? n : 0).toFixed(1)}%`;
 }
 
+/** "just now", "5 minutes ago", ... for a history timestamp; "" if it can't be parsed. */
 export function relativeTime(isoString) {
   const date = new Date(isoString);
   const now = new Date();

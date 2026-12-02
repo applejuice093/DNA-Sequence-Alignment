@@ -41,11 +41,19 @@ test("getHeatmapColor handles empty cells and flat tables", () => {
   assert.equal(getHeatmapColor(4, 4, 4), "#00ff9d66");
 });
 
+test("getHeatmapColor ignores non-finite values and bounds", () => {
+  assert.equal(getHeatmapColor(Number.NaN, 0, 10), "#131827");
+  assert.equal(getHeatmapColor(Infinity, 0, 10), "#131827");
+  assert.equal(getHeatmapColor(3, Number.NaN, 10), "#00ff9d66");
+});
+
 test("formatSimilarity shows one decimal place", () => {
   assert.equal(formatSimilarity(66.666), "66.7%");
   assert.equal(formatSimilarity(0), "0.0%");
   assert.equal(formatSimilarity(undefined), "0.0%");
   assert.equal(formatSimilarity("50"), "50.0%");
+  assert.equal(formatSimilarity("abc"), "0.0%");
+  assert.equal(formatSimilarity(Number.NaN), "0.0%");
 });
 
 test("relativeTime describes the age of a history entry", () => {
