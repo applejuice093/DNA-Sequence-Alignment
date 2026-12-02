@@ -94,7 +94,13 @@ router.post("/bruteforce-demo", (req, res) => {
     const result = bruteForceDemo(seqA, seqB, match, mismatch, gap);
     return res.json({ seqA, seqB, match, mismatch, gap, ...result });
   } catch (error) {
-    return res.status(400).json({ message: error.message || "Brute force demo failed." });
+    // Only the length check is the client's fault; anything else is a bug and
+    // should be logged and reported as a 500 without leaking internals.
+    if (error.status === 400) {
+      return res.status(400).json({ message: error.message });
+    }
+    console.error(error);
+    return res.status(500).json({ message: "Brute force demo failed." });
   }
 });
 
