@@ -4,7 +4,7 @@ const Alignment = require("../models/alignment.model");
 const { alignGlobal } = require("../algorithms/needlemanWunsch");
 const { alignLocal } = require("../algorithms/smithWaterman");
 const { bruteForceDemo } = require("../algorithms/bruteForce");
-const { readSequences, readScoring } = require("./validation");
+const { readAlgorithm, readSequences, readScoring } = require("./validation");
 
 const router = express.Router();
 
@@ -33,16 +33,12 @@ router.post("/align", async (req, res) => {
   try {
     const body = req.body || {};
     const { seqA, seqB, error } = readSequences(body);
-    const { algorithm } = body;
+    const { algorithm, error: algorithmError } = readAlgorithm(body);
     const { scoring, error: scoringError } = readScoring(body);
     const { match, mismatch, gap } = scoring;
 
-    if (error || scoringError) {
-      return res.status(400).json({ message: error || scoringError });
-    }
-
-    if (!["global", "local"].includes(algorithm)) {
-      return res.status(400).json({ message: "algorithm must be 'global' or 'local'." });
+    if (error || scoringError || algorithmError) {
+      return res.status(400).json({ message: error || scoringError || algorithmError });
     }
 
     const result =

@@ -65,7 +65,24 @@ function readScoring(body) {
   return { scoring, error: null };
 }
 
+const ALGORITHMS = ["global", "local"];
+
+/**
+ * Read the algorithm name, ignoring case and surrounding whitespace so that
+ * scripted callers sending "Global" or "LOCAL" aren't rejected.
+ * @returns {{ algorithm: string | null, error: string | null }}
+ */
+function readAlgorithm(body) {
+  const algorithm = typeof body.algorithm === "string" ? body.algorithm.trim().toLowerCase() : "";
+  if (!ALGORITHMS.includes(algorithm)) {
+    return { algorithm: null, error: "algorithm must be 'global' or 'local'." };
+  }
+  return { algorithm, error: null };
+}
+
 module.exports = {
+  readAlgorithm,
+  ALGORITHMS,
   readSequences,
   readScoring,
   DEFAULT_SCORING,
