@@ -4,12 +4,17 @@ require("dotenv").config();
 
 const { createApp, HEALTH_MESSAGE } = require("./app");
 
-const PORT = Number(process.env.PORT) || 5000;
+const PORT = process.env.PORT === undefined || process.env.PORT === "" ? 5000 : Number(process.env.PORT);
 const MONGO_URI = process.env.MONGO_URI;
 
+// Fail fast on bad config with a one-line message instead of a stack trace.
 if (!MONGO_URI) {
-  // Fail fast if DB config is missing.
-  throw new Error("MONGO_URI is missing. Copy server/.env.example to server/.env and set it.");
+  console.error("MONGO_URI is missing. Copy server/.env.example to server/.env and set it.");
+  process.exit(1);
+}
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+  console.error(`PORT must be an integer from 1 to 65535 (got "${process.env.PORT}").`);
+  process.exit(1);
 }
 
 const app = createApp();
