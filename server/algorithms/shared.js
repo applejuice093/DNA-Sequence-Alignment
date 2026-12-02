@@ -3,11 +3,14 @@
  */
 
 /**
- * Normalise raw user input into an uppercase sequence with no surrounding whitespace.
+ * Normalise raw user input into an uppercase sequence with no whitespace at all.
+ * Sequences copied from FASTA files or papers are often wrapped across lines or
+ * grouped in blocks ("ACGTA CGTAC"), so inner spaces and newlines are dropped
+ * rather than rejected as invalid characters.
  * Non-string values (undefined, null, numbers) are coerced so callers never crash.
  */
 function sanitizeSeq(seq) {
-  return String(seq || "").toUpperCase().trim();
+  return String(seq || "").toUpperCase().replace(/\s+/g, "");
 }
 
 /**

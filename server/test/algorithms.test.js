@@ -20,8 +20,9 @@ function scoreAlignment(alignmentA, alignmentB, match, mismatch, gap) {
   return score;
 }
 
-test("sanitizeSeq uppercases, trims and tolerates non-strings", () => {
+test("sanitizeSeq uppercases, strips whitespace and tolerates non-strings", () => {
   assert.equal(sanitizeSeq("  acgt \n"), "ACGT");
+  assert.equal(sanitizeSeq("ACGTA CGTAC\nGGT\tA"), "ACGTACGTACGGTA");
   assert.equal(sanitizeSeq(undefined), "");
   assert.equal(sanitizeSeq(null), "");
 });

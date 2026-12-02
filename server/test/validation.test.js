@@ -33,3 +33,15 @@ test("readSequences accepts mixed case and surrounding whitespace", () => {
     error: null,
   });
 });
+
+test("readSequences accepts sequences wrapped across lines (FASTA style)", () => {
+  const { seqA, seqB, error } = readSequences({ seqA: "GATT\r\nACA", seqB: "ac gu" });
+  assert.equal(error, null);
+  assert.equal(seqA, "GATTACA");
+  assert.equal(seqB, "ACGU");
+});
+
+test("readSequences checks the length after whitespace is removed", () => {
+  assert.equal(readSequences({ seqA: `${"A ".repeat(100)}`, seqB: "A" }).error, null);
+  assert.match(readSequences({ seqA: "A".repeat(101), seqB: "A" }).error, /at most 100/);
+});
