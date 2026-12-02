@@ -1,7 +1,6 @@
 import { createContext, useContext, useMemo, useState } from "react";
+import { API_BASE } from "../config";
 import { postJson } from "../utils/api";
-
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 const AlignmentContext = createContext(null);
 

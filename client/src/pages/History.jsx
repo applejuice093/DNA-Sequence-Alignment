@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAlignment } from "../context/AlignmentContext";
+import { API_BASE } from "../config";
 import { formatSimilarity, relativeTime } from "../utils/alignmentHelpers";
-
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+import { requestJson } from "../utils/api";
 
 export default function History() {
   const navigate = useNavigate();
@@ -15,10 +15,8 @@ export default function History() {
   const loadHistory = async () => {
     setLoadingHistory(true);
     try {
-      const response = await fetch(`${API_BASE}/history`);
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Failed to fetch history.");
-      setItems(data);
+      const data = await requestJson(API_BASE, "/history", {}, "Failed to fetch history.");
+      setItems(Array.isArray(data) ? data : []);
     } catch (error) {
       setError(error.message || "Failed to fetch history.");
     } finally {
@@ -33,9 +31,7 @@ export default function History() {
   const onDelete = async (id) => {
     setDeletingId(id);
     try {
-      const response = await fetch(`${API_BASE}/history/${id}`, { method: "DELETE" });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Delete failed.");
+      await requestJson(API_BASE, `/history/${encodeURIComponent(id)}`, { method: "DELETE" }, "Delete failed.");
       await loadHistory();
     } catch (error) {
       setError(error.message || "Delete failed.");

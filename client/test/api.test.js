@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { postJson } from "../src/utils/api.js";
+import { postJson, requestJson } from "../src/utils/api.js";
 
 const BASE = "http://localhost:5000/api";
 
@@ -46,4 +46,14 @@ test("postJson reports non-JSON replies with their status", async () => {
     throw new SyntaxError("Unexpected token <");
   });
   await assert.rejects(postJson(BASE, "/align", {}, "failed", impl), /unexpected response \(HTTP 502\)/);
+});
+
+test("requestJson sends GET/DELETE without a body or JSON header", async () => {
+  const { impl, calls } = fakeFetch(200, async () => []);
+  assert.deepEqual(await requestJson(BASE, "/history", {}, "failed", impl), []);
+  await requestJson(BASE, "/history/abc", { method: "DELETE" }, "failed", impl);
+  assert.deepEqual(calls.map((c) => [c.url, c.options]), [
+    [`${BASE}/history`, { method: "GET" }],
+    [`${BASE}/history/abc`, { method: "DELETE" }],
+  ]);
 });
