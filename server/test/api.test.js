@@ -127,3 +127,12 @@ test("oversized request bodies get a JSON 413", async () => {
   assert.equal(status, 413);
   assert.equal(data.message, "Request body is too large.");
 });
+
+test("POST /api/align normalises algorithm case and wrapped sequences", async () => {
+  const { status, data } = await post("/api/align", { seqA: "agt\nacg", seqB: "ACA TCG", algorithm: "Global" });
+  assert.equal(status, 200);
+  assert.equal(data.algorithm, "global");
+  assert.equal(data.seqA, "AGTACG");
+  assert.equal(data.seqB, "ACATCG");
+  assert.equal(data.saved, false); // no MongoDB in tests
+});
