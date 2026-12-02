@@ -20,8 +20,9 @@ function scoreAlignment(alignmentA, alignmentB, match, mismatch, gap) {
   return score;
 }
 
-test("sanitizeSeq uppercases, trims and tolerates non-strings", () => {
+test("sanitizeSeq uppercases, strips whitespace and tolerates non-strings", () => {
   assert.equal(sanitizeSeq("  acgt \n"), "ACGT");
+  assert.equal(sanitizeSeq("ACGTA CGTAC\nGGT\tA"), "ACGTACGTACGGTA");
   assert.equal(sanitizeSeq(undefined), "");
   assert.equal(sanitizeSeq(null), "");
 });
@@ -163,4 +164,12 @@ test("alignLocal's alignment scores exactly its reported score", () => {
     assert.ok(a.includes(local.alignmentA.replace(/-/g, "")));
     assert.ok(b.includes(local.alignmentB.replace(/-/g, "")));
   }
+});
+
+test("bruteForceDemo marks the length limit as a client error", () => {
+  assert.throws(() => bruteForceDemo("ACGTACG", "A", 1, -1, -2), (error) => {
+    assert.equal(error.status, 400);
+    assert.match(error.message, /up to length 6/);
+    return true;
+  });
 });

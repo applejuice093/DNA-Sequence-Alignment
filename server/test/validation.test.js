@@ -2,7 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { readSequences, readScoring, DEFAULT_SCORING } = require("../routes/validation");
+const { readAlgorithm, readSequences, readScoring, DEFAULT_SCORING } = require("../routes/validation");
 
 test("readScoring falls back to defaults for missing values", () => {
   assert.deepEqual(readScoring({}), { scoring: DEFAULT_SCORING, error: null });
@@ -32,4 +32,27 @@ test("readSequences accepts mixed case and surrounding whitespace", () => {
     seqB: "ACGU",
     error: null,
   });
+});
+
+test("readSequences accepts sequences wrapped across lines (FASTA style)", () => {
+  const { seqA, seqB, error } = readSequences({ seqA: "GATT\r\nACA", seqB: "ac gu" });
+  assert.equal(error, null);
+  assert.equal(seqA, "GATTACA");
+  assert.equal(seqB, "ACGU");
+});
+
+test("readSequences checks the length after whitespace is removed", () => {
+  assert.equal(readSequences({ seqA: `${"A ".repeat(100)}`, seqB: "A" }).error, null);
+  assert.match(readSequences({ seqA: "A".repeat(101), seqB: "A" }).error, /at most 100/);
+});
+
+test("readAlgorithm normalises case and whitespace", () => {
+  assert.deepEqual(readAlgorithm({ algorithm: " Global " }), { algorithm: "global", error: null });
+  assert.deepEqual(readAlgorithm({ algorithm: "LOCAL" }), { algorithm: "local", error: null });
+});
+
+test("readAlgorithm rejects missing, non-string and unknown values", () => {
+  for (const algorithm of [undefined, 1, ["global"], "semi-global"]) {
+    assert.match(readAlgorithm({ algorithm }).error, /global' or 'local/);
+  }
 });

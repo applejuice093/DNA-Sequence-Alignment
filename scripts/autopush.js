@@ -1,4 +1,4 @@
-const { execSync } = require("child_process");
+const { execFileSync } = require("child_process");
 
 const GREEN = "\x1b[32m";
 const RED = "\x1b[31m";
@@ -27,9 +27,12 @@ function timestampMessage() {
   return `update: ${yyyy}-${mm}-${dd} ${hh}:${min} - auto commit`;
 }
 
-function runCommand(command, stepLabel) {
+// Arguments are passed to git directly (no shell), so a commit message with
+// quotes, backticks or $(...) is committed verbatim instead of being
+// interpreted by the shell.
+function runGit(args, stepLabel) {
   try {
-    execSync(command, { stdio: "pipe" });
+    execFileSync("git", args, { stdio: "pipe" });
     success(stepLabel);
     return { ok: true, output: "" };
   } catch (error) {
@@ -38,19 +41,28 @@ function runCommand(command, stepLabel) {
   }
 }
 
+function currentBranch() {
+  try {
+    const name = execFileSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], { encoding: "utf8" }).trim();
+    return name === "HEAD" ? null : name;
+  } catch {
+    return null;
+  }
+}
+
 function main() {
   const cliMessage = process.argv.slice(2).join(" ").trim();
   const message = cliMessage || timestampMessage();
   info(`Using commit message: "${message}"`);
 
-  const addResult = runCommand("git add .", "Staged changes");
+  const addResult = runGit(["add", "."], "Staged changes");
   if (!addResult.ok) {
     fail("Failed to stage changes.");
     if (addResult.output) console.error(addResult.output.trim());
     process.exit(1);
   }
 
-  const commitResult = runCommand(`git commit -m "${message.replace(/"/g, '\\"')}"`, "Created commit");
+  const commitResult = runGit(["commit", "-m", message], "Created commit");
   if (!commitResult.ok) {
     const lower = commitResult.output.toLowerCase();
     if (lower.includes("nothing to commit") || lower.includes("no changes added to commit")) {
@@ -62,7 +74,14 @@ function main() {
     process.exit(1);
   }
 
-  const pushResult = runCommand("git push origin main", "Pushed to origin/main");
+  // Push the branch that was just committed to. Hard-coding `main` meant a
+  // commit made on a feature branch was never pushed (and a stale local main was).
+  const branch = currentBranch();
+  if (!branch) {
+    fail("Not on a branch (detached HEAD); commit created but not pushed.");
+    process.exit(1);
+  }
+  const pushResult = runGit(["push", "origin", branch], `Pushed to origin/${branch}`);
   if (!pushResult.ok) {
     fail("Failed to push changes.");
     if (pushResult.output) console.error(pushResult.output.trim());

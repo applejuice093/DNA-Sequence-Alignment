@@ -4,7 +4,7 @@ const Alignment = require("../models/alignment.model");
 const { alignGlobal } = require("../algorithms/needlemanWunsch");
 const { alignLocal } = require("../algorithms/smithWaterman");
 const { bruteForceDemo } = require("../algorithms/bruteForce");
-const { readSequences, readScoring } = require("./validation");
+const { readAlgorithm, readSequences, readScoring } = require("./validation");
 
 const router = express.Router();
 
@@ -33,16 +33,12 @@ router.post("/align", async (req, res) => {
   try {
     const body = req.body || {};
     const { seqA, seqB, error } = readSequences(body);
-    const { algorithm } = body;
+    const { algorithm, error: algorithmError } = readAlgorithm(body);
     const { scoring, error: scoringError } = readScoring(body);
     const { match, mismatch, gap } = scoring;
 
-    if (error || scoringError) {
-      return res.status(400).json({ message: error || scoringError });
-    }
-
-    if (!["global", "local"].includes(algorithm)) {
-      return res.status(400).json({ message: "algorithm must be 'global' or 'local'." });
+    if (error || scoringError || algorithmError) {
+      return res.status(400).json({ message: error || scoringError || algorithmError });
     }
 
     const result =
@@ -94,7 +90,13 @@ router.post("/bruteforce-demo", (req, res) => {
     const result = bruteForceDemo(seqA, seqB, match, mismatch, gap);
     return res.json({ seqA, seqB, match, mismatch, gap, ...result });
   } catch (error) {
-    return res.status(400).json({ message: error.message || "Brute force demo failed." });
+    // Only the length check is the client's fault; anything else is a bug and
+    // should be logged and reported as a 500 without leaking internals.
+    if (error.status === 400) {
+      return res.status(400).json({ message: error.message });
+    }
+    console.error(error);
+    return res.status(500).json({ message: "Brute force demo failed." });
   }
 });
 

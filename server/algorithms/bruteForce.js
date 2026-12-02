@@ -23,7 +23,9 @@ function bruteForceDemo(seqA, seqB, match, mismatch, gap) {
   const b = sanitizeSeq(seqB);
 
   if (a.length > MAX_BRUTE_FORCE_LENGTH || b.length > MAX_BRUTE_FORCE_LENGTH) {
-    throw new Error(`Brute force demo supports sequences up to length ${MAX_BRUTE_FORCE_LENGTH}.`);
+    const error = new Error(`Brute force demo supports sequences up to length ${MAX_BRUTE_FORCE_LENGTH}.`);
+    error.status = 400; // caller's input problem, not a server fault
+    throw error;
   }
 
   let callCount = 0;
