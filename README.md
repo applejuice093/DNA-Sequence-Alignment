@@ -84,12 +84,12 @@ npm run test:client    # or cd client && npm test
 ```text
 .
 ├── client/                     React + Vite + Tailwind front end
-│   └── src/
-│       ├── pages/              One component per tab (Input, Result, DP Matrix, ...)
-│       ├── components/         DP cell, navbar/tab bar, spinner, error banner
-│       ├── context/            AlignmentContext: shared state and API calls
-│       ├── config.js           API_BASE (from VITE_API_URL)
-│       └── utils/              Formatting, sequence cleaning and the fetch helper
+│   ├── src/
+│   │   ├── pages/              One component per tab (Input, Result, DP Matrix, ...)
+│   │   ├── components/         DP cell, navbar/tab bar, spinner, error banner
+│   │   ├── context/            AlignmentContext: shared state and API calls
+│   │   ├── config.js           API_BASE (from VITE_API_URL)
+│   │   └── utils/              Formatting, sequence cleaning and the fetch helper
 │   └── test/                   node:test suites for src/utils
 ├── server/                     Express + Mongoose API
 │   ├── algorithms/             needlemanWunsch.js, smithWaterman.js, bruteForce.js, shared.js
@@ -135,6 +135,16 @@ curl -s http://localhost:5000/api/align \
 Input rules: sequences may only contain `A`, `C`, `G`, `T` and `U`; pasted whitespace and line breaks are stripped automatically. The UI limits them to 20 characters (6 for the brute-force demo); the API accepts up to 100. Scores must be between -100 and 100, and `gap` must be zero or negative because it is a penalty. Request bodies are capped at 10 kB.
 
 Alignment still works when MongoDB is down: results are returned with `saved: false`, and only the History tab is unavailable.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `MONGO_URI is missing` on server start | `cp server/.env.example server/.env` (and edit `MONGO_URI` for Atlas). |
+| `MongoDB connection error: ...` | Start MongoDB locally (`mongod`, or `brew services start mongodb-community` / `sudo systemctl start mongod`) or check the Atlas URI and IP allow-list. |
+| UI says `Could not reach the API at ...` | The server isn't running or `VITE_API_URL` in `client/.env` points at the wrong port. Restart Vite after editing `.env`. |
+| `Port 5000 is already in use by another application` | Change `PORT` in `server/.env` *and* `VITE_API_URL` in `client/.env`, or free the port with `npm run stop`. |
+| History tab shows "database is not connected" | MongoDB went away after start-up; alignments still work (`saved: false`) until it is back. |
 
 ## Complexity Analysis
 
