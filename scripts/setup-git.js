@@ -1,4 +1,4 @@
-const { execSync } = require("child_process");
+const { execFileSync } = require("child_process");
 const fs = require("fs");
 const readline = require("readline");
 
@@ -12,10 +12,22 @@ const ask = (question) =>
     rl.question(question, (answer) => resolve(answer.trim()));
   });
 
-function run(command, label) {
+// Runs git with an argument list (no shell), so names, emails and URLs are
+// passed through exactly as typed: quotes, spaces or $(...) can't break or
+// inject into the command.
+function git(args, label) {
   console.log(`\n▶ ${label}`);
-  execSync(command, { stdio: "inherit" });
+  execFileSync("git", args, { stdio: "inherit" });
   console.log(`✓ ${label} completed`);
+}
+
+function hasStagedChanges() {
+  try {
+    execFileSync("git", ["diff", "--cached", "--quiet"], { stdio: "ignore" });
+    return false; // exit code 0: index matches HEAD
+  } catch {
+    return true; // exit code 1: something is staged
+  }
 }
 
 async function main() {
@@ -30,17 +42,17 @@ async function main() {
       process.exit(1);
     }
 
-    run("git init", "Initialize git repository");
+    git(["init"], "Initialize git repository");
 
     try {
-      execSync("git remote get-url origin", { stdio: "pipe" });
-      run(`git remote set-url origin "${repoUrl}"`, "Set origin remote URL");
+      execFileSync("git", ["remote", "get-url", "origin"], { stdio: "pipe" });
+      git(["remote", "set-url", "origin", repoUrl], "Set origin remote URL");
     } catch {
-      run(`git remote add origin "${repoUrl}"`, "Add origin remote");
+      git(["remote", "add", "origin", repoUrl], "Add origin remote");
     }
 
-    run(`git config user.name "${userName.replace(/"/g, '\\"')}"`, "Configure git username");
-    run(`git config user.email "${userEmail.replace(/"/g, '\\"')}"`, "Configure git email");
+    git(["config", "user.name", userName], "Configure git username");
+    git(["config", "user.email", userEmail], "Configure git email");
 
     if (!fs.existsSync("README.md")) {
       fs.writeFileSync("README.md", "# SequenceDP\n", "utf8");
@@ -49,21 +61,18 @@ async function main() {
       console.log("✓ README.md already exists, skipping creation");
     }
 
-    run("git add .", "Stage files");
+    git(["add", "."], "Stage files");
 
-    try {
-      run('git commit -m "initial commit"', "Create initial commit");
-    } catch (error) {
-      const output = `${error.stdout ? error.stdout.toString() : ""}${error.stderr ? error.stderr.toString() : ""}`.toLowerCase();
-      if (output.includes("nothing to commit")) {
-        console.log("✓ Nothing to commit, continuing");
-      } else {
-        throw error;
-      }
+    // git output goes straight to the terminal (stdio: "inherit"), so the old
+    // "nothing to commit" text check never saw it; ask git directly instead.
+    if (hasStagedChanges()) {
+      git(["commit", "-m", "initial commit"], "Create initial commit");
+    } else {
+      console.log("✓ Nothing to commit, continuing");
     }
 
-    run("git branch -M main", "Set default branch to main");
-    run("git push -u origin main", "Push main branch to origin");
+    git(["branch", "-M", "main"], "Set default branch to main");
+    git(["push", "-u", "origin", "main"], "Push main branch to origin");
     console.log("\nGit setup completed successfully.");
   } catch (error) {
     console.error("\nGit setup failed.");
