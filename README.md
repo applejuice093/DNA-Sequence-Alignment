@@ -113,7 +113,7 @@ All endpoints are served under `http://localhost:5000/api` and exchange JSON. Er
 | `GET` | `/api/history` | optional `?limit=` (1–100, default 20) | The most recent saved alignments, newest first; `503` if MongoDB is not connected |
 | `DELETE` | `/api/history/:id` | — | `{ message }`; `400` for a malformed id, `404` if not found, `503` if MongoDB is not connected |
 
-The API accepts sequences of up to 100 characters (`A`, `C`, `G`, `T`, `U`, case-insensitive). Whitespace anywhere in a sequence (spaces, tabs, line breaks, e.g. from a FASTA file) is removed before validation.
+The API accepts sequences of up to 100 characters (`A`, `C`, `G`, `T`, `U`, case-insensitive). Whitespace anywhere in a sequence (spaces, tabs, line breaks, e.g. from a FASTA file) is removed before validation. `seqA` and `seqB` must be JSON strings; arrays, numbers and objects are rejected with `seqA must be a string.` / `seqB must be a string.`. Scoring values must be JSON numbers or numeric strings; booleans, arrays and blank strings are rejected with `<key> must be a number.`.
 
 Example:
 
