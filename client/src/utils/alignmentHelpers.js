@@ -41,6 +41,9 @@ export function relativeTime(isoString) {
   const now = new Date();
   const diffSec = Math.floor((now.getTime() - date.getTime()) / 1000);
   if (!Number.isFinite(diffSec)) return "";
+  // A timestamp slightly in the future (clock skew between server and browser)
+  // is still "just now" rather than a negative age.
+  if (diffSec < 0) return diffSec > -60 ? "just now" : "";
   if (diffSec < 60) return "just now";
   const units = [
     { label: "year", secs: 31536000 },
