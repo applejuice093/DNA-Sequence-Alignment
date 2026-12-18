@@ -144,3 +144,13 @@ test("POST /api/align and /api/bruteforce-demo reject array sequences with 400",
     assert.equal(data.message, "seqA must be a string.");
   }
 });
+
+test("GET /api/history rejects a bad limit with 400 even when the database is offline", async () => {
+  for (const q of ["limit=abc", "limit=0", "limit=101", "limit=", "limit=5&limit=6"]) {
+    const response = await fetch(`${baseUrl}/api/history?${q}`);
+    assert.equal(response.status, 400, q);
+    assert.match((await response.json()).message, /limit must be an integer/);
+  }
+  // A valid limit still falls through to the offline-database answer.
+  assert.equal((await fetch(`${baseUrl}/api/history?limit=5`)).status, 503);
+});
