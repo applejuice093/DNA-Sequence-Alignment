@@ -25,7 +25,7 @@ export default function Navbar() {
         </div>
 
         <a
-          href="https://github.com/"
+          href="https://github.com/applejuice093/DNA-Sequence-Alignment"
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-2 rounded-md border border-[#2b2f45] bg-[#1e2130] px-3 py-2 text-sm text-slate-200 transition hover:border-[#00ff9d] hover:text-[#00ff9d]"

@@ -113,7 +113,7 @@ All endpoints are served under `http://localhost:5000/api` and exchange JSON. Er
 | `GET` | `/api/history` | optional `?limit=` (1–100, default 20) | The most recent saved alignments, newest first; `503` if MongoDB is not connected |
 | `DELETE` | `/api/history/:id` | — | `{ message }`; `400` for a malformed id, `404` if not found, `503` if MongoDB is not connected |
 
-The API accepts sequences of up to 100 characters (`A`, `C`, `G`, `T`, `U`, case-insensitive). Whitespace anywhere in a sequence (spaces, tabs, line breaks, e.g. from a FASTA file) is removed before validation.
+The API accepts sequences of up to 100 characters (`A`, `C`, `G`, `T`, `U`, case-insensitive). Whitespace anywhere in a sequence (spaces, tabs, line breaks, e.g. from a FASTA file) is removed before validation. `seqA` and `seqB` must be JSON strings; arrays, numbers and objects are rejected with `seqA must be a string.` / `seqB must be a string.`. Scoring values must be JSON numbers or numeric strings; booleans, arrays and blank strings are rejected with `<key> must be a number.`.
 
 Example:
 
@@ -130,7 +130,7 @@ curl -s http://localhost:5000/api/align \
 - **DP Matrix**: Watch cell-by-cell DP fill; visualize recurrence choice per step.
 - **DP vs Brute**: Compare recursion tree recomputation vs DP one-pass table fill.
 - **Traceback**: Follow reverse path through `traceTable` to build final alignment.
-- **History**: Review, re-run, and delete recent persisted alignments.
+- **History**: Review, re-run, and delete recent persisted alignments. If the history cannot be loaded, the error banner explains why and the "No alignments yet" message is not shown.
 
 Input rules: sequences may only contain `A`, `C`, `G`, `T` and `U`; pasted whitespace and line breaks are stripped automatically. The UI limits them to 20 characters (6 for the brute-force demo); the API accepts up to 100. Scores must be between -100 and 100, and `gap` must be zero or negative because it is a penalty. Request bodies are capped at 10 kB.
 

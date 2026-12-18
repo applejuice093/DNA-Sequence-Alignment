@@ -56,3 +56,21 @@ test("readAlgorithm rejects missing, non-string and unknown values", () => {
     assert.match(readAlgorithm({ algorithm }).error, /global' or 'local/);
   }
 });
+
+test("readSequences rejects non-string sequences instead of coercing them", () => {
+  assert.equal(readSequences({ seqA: ["ACGT"], seqB: "ACGT" }).error, "seqA must be a string.");
+  assert.equal(readSequences({ seqA: "ACGT", seqB: 1234 }).error, "seqB must be a string.");
+  assert.equal(readSequences({ seqA: { toString: () => "ACGT" }, seqB: "ACGT" }).error, "seqA must be a string.");
+  // Missing values keep the existing "required" message.
+  assert.equal(readSequences({ seqA: null, seqB: "ACGT" }).error, "seqA and seqB are required.");
+});
+
+test("readScoring rejects booleans, arrays and blank strings", () => {
+  assert.equal(readScoring({ match: true }).error, "match must be a number.");
+  assert.equal(readScoring({ mismatch: [2] }).error, "mismatch must be a number.");
+  assert.equal(readScoring({ gap: false }).error, "gap must be a number.");
+  assert.equal(readScoring({ match: "   " }).error, "match must be a number.");
+  // Numeric strings and plain numbers still work.
+  assert.equal(readScoring({ gap: " -2 " }).scoring.gap, -2);
+  assert.equal(readScoring({ match: 3 }).scoring.match, 3);
+});

@@ -16,15 +16,23 @@ function requireDatabase(_req, res, next) {
   return next();
 }
 
-router.get("/history", requireDatabase, async (req, res) => {
-  try {
-    let limit = DEFAULT_HISTORY_LIMIT;
-    if (req.query.limit !== undefined) {
-      limit = Number(req.query.limit);
-      if (!Number.isInteger(limit) || limit < 1 || limit > MAX_HISTORY_LIMIT) {
-        return res.status(400).json({ message: `limit must be an integer from 1 to ${MAX_HISTORY_LIMIT}.` });
-      }
+// Validate ?limit= before checking the database (like DELETE does for the id),
+// so a bad limit is always a 400 even while MongoDB is offline.
+function readLimit(req, res, next) {
+  res.locals.limit = DEFAULT_HISTORY_LIMIT;
+  if (req.query.limit !== undefined) {
+    const limit = Number(req.query.limit);
+    if (!Number.isInteger(limit) || limit < 1 || limit > MAX_HISTORY_LIMIT) {
+      return res.status(400).json({ message: `limit must be an integer from 1 to ${MAX_HISTORY_LIMIT}.` });
     }
+    res.locals.limit = limit;
+  }
+  return next();
+}
+
+router.get("/history", readLimit, requireDatabase, async (req, res) => {
+  try {
+    const limit = res.locals.limit;
     const history = await Alignment.find({})
       .sort({ createdAt: -1 })
       .limit(limit)

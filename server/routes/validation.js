@@ -13,6 +13,15 @@ const MAX_SEQUENCE_LENGTH = 100;
  * @returns {{ seqA: string, seqB: string, error: string | null }}
  */
 function readSequences(body) {
+  // Reject non-string values: String(["ACGT"]) is "ACGT", so an array or other
+  // JSON type used to slip through as if it were a sequence.
+  for (const key of ["seqA", "seqB"]) {
+    const value = body[key];
+    if (value !== undefined && value !== null && typeof value !== "string") {
+      return { seqA: "", seqB: "", error: `${key} must be a string.` };
+    }
+  }
+
   const seqA = sanitizeSeq(body.seqA);
   const seqB = sanitizeSeq(body.seqB);
 
@@ -47,6 +56,12 @@ function readScoring(body) {
     if (value === undefined || value === null || value === "") {
       scoring[key] = DEFAULT_SCORING[key];
       continue;
+    }
+    // Number(true) is 1, Number([2]) is 2 and Number("  ") is 0, so booleans,
+    // arrays and blank strings used to be accepted as scores silently.
+    const isNumericString = typeof value === "string" && value.trim() !== "";
+    if (typeof value !== "number" && !isNumericString) {
+      return { scoring, error: `${key} must be a number.` };
     }
     const parsed = Number(value);
     if (!Number.isFinite(parsed)) {
