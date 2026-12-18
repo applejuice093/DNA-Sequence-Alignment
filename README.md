@@ -130,7 +130,7 @@ curl -s http://localhost:5000/api/align \
 - **DP Matrix**: Watch cell-by-cell DP fill; visualize recurrence choice per step.
 - **DP vs Brute**: Compare recursion tree recomputation vs DP one-pass table fill.
 - **Traceback**: Follow reverse path through `traceTable` to build final alignment.
-- **History**: Review, re-run, and delete recent persisted alignments.
+- **History**: Review, re-run, and delete recent persisted alignments. If the history cannot be loaded, the error banner explains why and the "No alignments yet" message is not shown.
 
 Input rules: sequences may only contain `A`, `C`, `G`, `T` and `U`; pasted whitespace and line breaks are stripped automatically. The UI limits them to 20 characters (6 for the brute-force demo); the API accepts up to 100. Scores must be between -100 and 100, and `gap` must be zero or negative because it is a penalty. Request bodies are capped at 10 kB.
 
