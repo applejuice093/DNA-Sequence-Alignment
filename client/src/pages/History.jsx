@@ -7,7 +7,7 @@ import { requestJson } from "../utils/api";
 
 export default function History() {
   const navigate = useNavigate();
-  const { setSeqA, setSeqB, setAlgorithm, setParams, setError } = useAlignment();
+  const { error: appError, setSeqA, setSeqB, setAlgorithm, setParams, setError } = useAlignment();
   const [items, setItems] = useState([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [deletingId, setDeletingId] = useState("");
@@ -52,7 +52,9 @@ export default function History() {
     navigate("/");
   };
 
-  if (!loadingHistory && items.length === 0) {
+  // Only claim there is no history when the load succeeded; after a failed load
+  // (API down, database offline) the error banner explains what happened.
+  if (!loadingHistory && items.length === 0 && !appError) {
     return (
       <section className="rounded-lg border border-[#2b2f45] bg-[#1e2130] p-6 text-center">
         <p className="text-slate-300">No alignments yet. Run your first alignment →</p>
