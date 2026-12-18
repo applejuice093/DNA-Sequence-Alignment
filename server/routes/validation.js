@@ -57,6 +57,12 @@ function readScoring(body) {
       scoring[key] = DEFAULT_SCORING[key];
       continue;
     }
+    // Number(true) is 1, Number([2]) is 2 and Number("  ") is 0, so booleans,
+    // arrays and blank strings used to be accepted as scores silently.
+    const isNumericString = typeof value === "string" && value.trim() !== "";
+    if (typeof value !== "number" && !isNumericString) {
+      return { scoring, error: `${key} must be a number.` };
+    }
     const parsed = Number(value);
     if (!Number.isFinite(parsed)) {
       return { scoring, error: `${key} must be a number.` };
