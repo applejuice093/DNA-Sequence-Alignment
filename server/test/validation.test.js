@@ -56,3 +56,11 @@ test("readAlgorithm rejects missing, non-string and unknown values", () => {
     assert.match(readAlgorithm({ algorithm }).error, /global' or 'local/);
   }
 });
+
+test("readSequences rejects non-string sequences instead of coercing them", () => {
+  assert.equal(readSequences({ seqA: ["ACGT"], seqB: "ACGT" }).error, "seqA must be a string.");
+  assert.equal(readSequences({ seqA: "ACGT", seqB: 1234 }).error, "seqB must be a string.");
+  assert.equal(readSequences({ seqA: { toString: () => "ACGT" }, seqB: "ACGT" }).error, "seqA must be a string.");
+  // Missing values keep the existing "required" message.
+  assert.equal(readSequences({ seqA: null, seqB: "ACGT" }).error, "seqA and seqB are required.");
+});
