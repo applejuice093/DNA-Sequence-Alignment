@@ -64,3 +64,9 @@ test("relativeTime describes the age of a history entry", () => {
   assert.equal(relativeTime(ago(3 * 86400)), "3 days ago");
   assert.equal(relativeTime("not a date"), "");
 });
+
+test("relativeTime treats slight clock skew as just now and hides far-future dates", () => {
+  const ahead = (seconds) => new Date(Date.now() + seconds * 1000).toISOString();
+  assert.equal(relativeTime(ahead(20)), "just now");
+  assert.equal(relativeTime(ahead(86400)), "");
+});
