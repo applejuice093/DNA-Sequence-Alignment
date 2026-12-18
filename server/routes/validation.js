@@ -13,6 +13,15 @@ const MAX_SEQUENCE_LENGTH = 100;
  * @returns {{ seqA: string, seqB: string, error: string | null }}
  */
 function readSequences(body) {
+  // Reject non-string values: String(["ACGT"]) is "ACGT", so an array or other
+  // JSON type used to slip through as if it were a sequence.
+  for (const key of ["seqA", "seqB"]) {
+    const value = body[key];
+    if (value !== undefined && value !== null && typeof value !== "string") {
+      return { seqA: "", seqB: "", error: `${key} must be a string.` };
+    }
+  }
+
   const seqA = sanitizeSeq(body.seqA);
   const seqB = sanitizeSeq(body.seqB);
 
