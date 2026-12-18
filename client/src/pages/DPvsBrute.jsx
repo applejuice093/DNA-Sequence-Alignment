@@ -5,6 +5,12 @@ import { useAlignment } from "../context/AlignmentContext";
 
 const MAX_LEVELS = 4;
 const VALID_SEQ = /^[ATGCU]*$/;
+const MAX_DEMO_LEN = 6;
+
+/** Upper-case, drop all whitespace, then cap at the brute-force demo limit. */
+function cleanDemoSequence(value) {
+  return String(value || "").toUpperCase().replace(/\s+/g, "").slice(0, MAX_DEMO_LEN);
+}
 
 function buildGraph(root, maxLevels = 4) {
   if (!root) return { nodes: [], edges: [], levelCount: 0, duplicatesInGraph: 0 };
@@ -69,8 +75,10 @@ export default function DPvsBrute() {
   const [visibleTreeNodes, setVisibleTreeNodes] = useState(0);
   const [dpFillStep, setDpFillStep] = useState(0);
 
-  const cleanA = demoA.toUpperCase().slice(0, 6);
-  const cleanB = demoB.toUpperCase().slice(0, 6);
+  // Strip whitespace (and cap at 6) like the main Input tab does, so a pasted
+  // "ACG T" is accepted instead of being rejected for the space.
+  const cleanA = cleanDemoSequence(demoA);
+  const cleanB = cleanDemoSequence(demoB);
   const demoValid = VALID_SEQ.test(cleanA) && VALID_SEQ.test(cleanB) && cleanA.length > 0 && cleanB.length > 0;
 
   const graph = useMemo(() => buildGraph(bruteResult.recursionTree, MAX_LEVELS), [bruteResult.recursionTree]);
@@ -128,7 +136,7 @@ export default function DPvsBrute() {
   }, [result.steps, runDone]);
 
   const runComparison = () => {
-    if (!demoValid || cleanA.length > 6 || cleanB.length > 6) return;
+    if (!demoValid) return; // cleanDemoSequence already caps the length at 6
     setRunDone(false);
     setRunningComparison(true);
     setSeqA(cleanA);
@@ -157,13 +165,13 @@ export default function DPvsBrute() {
         <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
           <input
             value={demoA}
-            onChange={(e) => setDemoA(e.target.value.toUpperCase().slice(0, 6))}
+            onChange={(e) => setDemoA(cleanDemoSequence(e.target.value))}
             className="rounded-md border border-[#2b2f45] bg-[#0f1117] px-3 py-2 font-mono text-slate-100"
             placeholder="ACGT"
           />
           <input
             value={demoB}
-            onChange={(e) => setDemoB(e.target.value.toUpperCase().slice(0, 6))}
+            onChange={(e) => setDemoB(cleanDemoSequence(e.target.value))}
             className="rounded-md border border-[#2b2f45] bg-[#0f1117] px-3 py-2 font-mono text-slate-100"
             placeholder="ACG"
           />
