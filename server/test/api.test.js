@@ -136,3 +136,11 @@ test("POST /api/align normalises algorithm case and wrapped sequences", async ()
   assert.equal(data.seqB, "ACATCG");
   assert.equal(data.saved, false); // no MongoDB in tests
 });
+
+test("POST /api/align and /api/bruteforce-demo reject array sequences with 400", async () => {
+  for (const path of ["/api/align", "/api/bruteforce-demo"]) {
+    const { status, data } = await post(path, { seqA: ["ACGT"], seqB: "ACGT", algorithm: "global" });
+    assert.equal(status, 400, path);
+    assert.equal(data.message, "seqA must be a string.");
+  }
+});
